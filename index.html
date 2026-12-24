@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flamingo Road</title>
+<meta name="claude:search" content="An endless runner game in realistic 3D. A flamingo on a bicycle races down a three-lane Indian road, chased by two street dogs. Swipe or use the arrow keys to change lane, jump, slide and ride over trucks. Rocket, bungee, springs, magnet and a flying carpet, missions, a daily word, a shop, and six places from a salt desert to a snowy pass. It gets faster the further you ride. Works on phones and computers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8f1424">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="app/icon-192.png">
+<!-- iPhones do not read all of the manifest -->
+<link rel="apple-touch-icon" href="app/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="load">
+<canvas id="view" role="img" aria-label="A flamingo rides a bicycle down a three-lane road"></canvas>
+
+<!-- while riding (hud.js) -->
+<div id="hud" hidden>
+  <div id="points">
+    <p id="score">0</p>
+    <p id="times"><span class="flower"></span><b>×1</b></p>
+    <p id="eaten"><b>0</b><span class="pic"></span></p>
+    <p id="far">0 m</p>
+    <p id="pink" aria-hidden="true"><i></i></p>
+    <p id="pop" aria-hidden="true"></p>
+  </div>
+  <ul id="bars" aria-hidden="true"></ul>
+  <div id="note" role="status"></div>
+  <div id="lesson" role="status"></div>
+  <div id="extras"></div>
+  <span id="carpets" aria-hidden="true"></span>
+  <p id="count" role="status"></p>
+</div>
+<button id="pause" class="round" aria-label="Pause" hidden></button>
+
+<!-- before the ride (menus.js fills it) -->
+<main id="title" hidden></main>
+<!-- everything that opens in front of the picture: shop, missions, pause, results ... (menus.js) -->
+<div id="shade" hidden></div>
+<section id="board" role="dialog" aria-modal="true" aria-labelledby="board-name" hidden></section>
+<canvas id="party" aria-hidden="true" hidden></canvas>
+<div id="curtain"></div>
+
+<!-- while the first place is built -->
+<div id="load">
+  <div class="name-box"></div>
+  <div id="track"><i></i></div>
+  <p id="tip" role="status">Pumping up the tyres…</p>
+</div>
+
+<script src="run.js"></script>
+<script src="world.js"></script>
+<script src="bot.js"></script>
+<script type="module" src="play.js"></script>
+</body>
+</html>
