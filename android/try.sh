@@ -2,12 +2,13 @@
 # Installs the app on a virtual phone, starts a ride and takes pictures. Fails if the app reports an error
 set -e
 mkdir -p pictures_of_app
+adb shell settings put global hide_error_dialogs 1 # the virtual phone is slow, and its own apps complain about that
 adb install "$1"
 adb logcat -c
 adb shell am start -W -n io.github.rudra1358.flamingoroad/game.flamingoroad.MainActivity
 sleep 150
 adb exec-out screencap -p > pictures_of_app/1_title.png
-adb shell input keyevent KEYCODE_ENTER # the big button: Ride
+adb shell input tap 540 2012 # the big button: Ride
 sleep 40
 adb exec-out screencap -p > pictures_of_app/2_ride.png
 adb shell input keyevent KEYCODE_BACK
