@@ -2,16 +2,19 @@
 # Installs the app on a virtual phone, starts a ride and takes pictures. Fails if the app reports an error
 set -e
 mkdir -p pictures_of_app
+# The virtual phone is slow, and its own apps complain about that. No message may cover the game
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb install "$1"
 adb logcat -c
 adb shell am start -W -n io.github.rudra1358.flamingoroad/game.flamingoroad.MainActivity
-sleep 60
+sleep 150
 adb exec-out screencap -p > pictures_of_app/1_title.png
-adb shell input keyevent KEYCODE_ENTER # the big button: Ride
-sleep 12
+adb shell input tap 540 2012 # the big button: Ride
+sleep 40
 adb exec-out screencap -p > pictures_of_app/2_ride.png
 adb shell input keyevent KEYCODE_BACK
-sleep 4
+sleep 15
 adb exec-out screencap -p > pictures_of_app/3_back.png
 adb logcat -d -s FlamingoRoad AndroidRuntime | tee pictures_of_app/log.txt
 adb shell pidof io.github.rudra1358.flamingoroad
