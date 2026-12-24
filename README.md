@@ -1,16 +1,57 @@
-# Flamingo Road
+<div align="center">
 
-An endless 3D game for the browser, on phones and computers. A flamingo on an old Indian bicycle rides down a
-three-lane road with two street dogs behind it. Swipe or use the arrow keys: left, right, up to jump, down to slide.
-Tap twice (or press C) for a flying carpet. Pause with P or Esc.
+<a href="https://rudra1358.github.io/flamingo-road/"><img src="screenshots/banner.jpg" alt="Flamingo Road: a flamingo rides a bicycle, two street dogs run behind it" width="100%"></a>
 
-![The six places on a phone: salt desert, old town, tea hills, coast, city at night, mountains](screenshots/phone.jpg)
+**An endless 3D ride in the browser. One flamingo, one old bicycle, two street dogs behind you.**
+
+### [▶ Play now](https://rudra1358.github.io/flamingo-road/)
+
+Phone or computer · works without internet · nothing to sign up for
+
+<img src="screenshots/ride.webp" alt="Three short rides: salt desert, tea hills, city at night" width="640">
+
+</div>
+
+## The game
+
+* **Six places**, one after the other: salt desert, old town, tea hills, palm coast, festival night, snowy pass
+* **It gets faster the farther you ride**, from 50 km/h to more than 130
+* **Tools on the road:** rocket, bungee, springs, magnet, double points and a flying carpet
+* **Missions, a word to collect every day, and a shop** with coats for the bird and paints for the bicycle
+* **It adapts to your phone** and lowers the sharpness before the ride begins to judder
+
+![The six places on a phone](screenshots/phone.jpg)
+
+## Controls
+
+| | Phone | Computer |
+|---|---|---|
+| Change lane | swipe left or right | ← → or A D |
+| Jump | swipe up | ↑, W or space |
+| Slide, or land at once | swipe down | ↓ or S |
+| Flying carpet | tap twice | C |
+| Pause | the button at the top | P or Esc |
+
+## Play without internet
+
+Open [the game](https://rudra1358.github.io/flamingo-road/) once with internet. The settings (the gear) show when
+everything is saved, about 8 MB on a phone. After that it starts anywhere, even in flight mode.
+
+* **Android:** the button "Install" in the settings, or the menu of Chrome, "Add to Home screen".
+* **iPhone:** Safari, "Share", "Add to Home Screen". Do this first: the app has its own storage, separate from Safari.
+
+Your progress stays on your device. "Copy my progress" in the settings turns it into a code for another one.
+
+---
+
+## The code
 
 ![On a laptop, with full graphics: the rocket, above the city at night](screenshots/laptop.jpg)
 
-There is no build step and no framework: plain JavaScript modules, plus three.js for the 3D drawing.
+There is no build step and no framework: plain JavaScript modules, plus [three.js](https://threejs.org) for the 3D
+drawing. Models, animation, sounds and music are made by the code.
 
-## Start it on your computer
+### Start it on your computer
 
 A browser does not load JavaScript modules straight from the disk, so a small web server is needed. In PowerShell,
 inside this folder:
@@ -19,8 +60,7 @@ inside this folder:
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. (`flamingo-road.html` is the whole game packed into one file. That one opens with a
-double click, but it is not meant for reading.)
+Then open <http://localhost:8000>.
 
 To look inside while it runs, press F12 and type `game.now().rider` into the console.
 
@@ -30,35 +70,7 @@ If the page stops at the loading picture, press F12 and read the red line in the
 * It says `MIME type of "text/plain"`. Some Windows computers tell Python the wrong type for `.js` files. Use the free
   VS Code extension "Live Server" instead: right click on `index.html`, "Open with Live Server".
 
-## Play without internet
-
-Put this folder on any web server with https, for example GitHub Pages, and the game can be installed on a phone. Open it
-once with internet and wait until the settings say "Everything is saved". Then:
-
-* **Android:** the button "Install" in the settings, or the menu of Chrome, "Add to Home screen".
-* **iPhone:** Safari, "Share", "Add to Home Screen". The app has its own progress, separate from Safari.
-
-How it works: `offline.js` starts `sw.js`, a **service worker**. That is a program which the browser keeps even when the
-page is closed. It saves all files on the device, about 8 MB for phones. From then on, whenever the page asks for a file, it
-gets the saved copy. `manifest.json` tells the phone the name and the icon.
-
-**After every change, run this before you commit:**
-
-```
-python tools/make_offline.py
-```
-
-It writes the fingerprints of all files into `offline_files.js`. The phone compares them with the ones it has and loads only
-what is new. If you forget it, players keep the old version. A new version is loaded during one visit and used from
-the next one on, after the game was closed completely.
-
-On your own computer nothing is saved, so that you always see your last change. To try it there, open
-<http://localhost:8000/?offline>.
-
-**The progress** is saved by the browser (`localStorage`, see `save.js`), on this one device. "Copy my progress" in the
-settings turns it into a code that you can paste on another one.
-
-## How it works, in one minute
+### How it works, in one minute
 
 ```
 finger or key ──> controls.js ──> play.js ──> run.js ──────> view.js ──> screen
@@ -72,36 +84,10 @@ The most important idea: **the rules know nothing about graphics.** `run.js` onl
 fast, what stands on the road. `view.js` looks at these numbers and paints a picture of them. That is why a robot
 (`bot.js`) can play thousands of rides in a few seconds, without any picture, to check that the road is never impossible.
 
-## What happens when you swipe up
+### More about it
 
-1. `controls.js` sees the finger move and decides after a few millimetres: this is "up".
-2. `play.js` passes it on: `rider.press('up')`.
-3. `run.js` notes it. In the next step the rider is on the ground, so its upward speed becomes 11 m/s. Every step after
-   that, gravity takes a little away. An event, `jump`, is written into a list.
-4. `play.js` empties that list and tells everybody who wants to know: sound, missions, picture.
-5. `motion.js` works out what the body does (crouch, stretch, land), `skeleton.js` says where every joint is, and
-   `bird.js` and `bike.js` put their shapes there. `camera.js` follows without any lag, and the faster you are, the wider
-   is its view. That is what makes it feel fast.
-
-## How it gets faster and harder
-
-Two numbers grow with the distance: `speedAt` and `hardAt`, at the top of `run.js`. Both follow the same curve,
-`1 - e^(-metres / soon)`. It rises quickly at first and then ever more slowly, but it never stops.
-
-| metres | speed | time for each move | new on the road |
-|---|---|---|---|
-| 0 | 50 km/h | 1.5 s | single things, then a ramp, trucks to ride on, and the first ones that come towards you |
-| 640, the second place | 72 km/h | 1.2 s | walls, a corridor between trucks, a slalom |
-| 1,500, the third | 93 km/h | 0.9 s | one small thing right after the other |
-| 1,800 | 98 km/h | 0.8 s | trucks towards you, pair after pair, and each time another lane is free |
-| 3,000 | 114 km/h | 0.65 s | nothing new from here on, only less and less time |
-| 6,000 | 131 km/h | 0.6 s | the same, and still a little faster |
-
-`world.js` asks for both numbers whenever it lays out the next piece of road. The first decides how many metres a second is
-worth, the second how many seconds you get and how often the difficult patterns come. The camera sees a wider view
-(`camera.js`), the wind draws lines (`effects.js`) and the band plays faster (`tune.js`), so you also feel it.
-
-## Where to read
+<details>
+<summary><b>Where to read</b></summary>
 
 Start with `play.js`, then the first part of `run.js`, then `view.js` from top to bottom. Every file begins with a
 comment that says what it is for.
@@ -130,7 +116,45 @@ comment that says what it is for.
 | playing without internet | `offline.js`, `sw.js`, `offline_files.js`, `tools/make_offline.py` |
 | menus, shop, missions, what is saved | `menus.js`, `goods.js`, `missions.js`, `save.js`, `hud.js` |
 
-## How a real mountain gets into the game
+</details>
+
+<details>
+<summary><b>What happens when you swipe up</b></summary>
+
+1. `controls.js` sees the finger move and decides after a few millimetres: this is "up".
+2. `play.js` passes it on: `rider.press('up')`.
+3. `run.js` notes it. In the next step the rider is on the ground, so its upward speed becomes 11 m/s. Every step after
+   that, gravity takes a little away. An event, `jump`, is written into a list.
+4. `play.js` empties that list and tells everybody who wants to know: sound, missions, picture.
+5. `motion.js` works out what the body does (crouch, stretch, land), `skeleton.js` says where every joint is, and
+   `bird.js` and `bike.js` put their shapes there. `camera.js` follows without any lag, and the faster you are, the wider
+   is its view. That is what makes it feel fast.
+
+</details>
+
+<details>
+<summary><b>How it gets faster and harder</b></summary>
+
+Two numbers grow with the distance: `speedAt` and `hardAt`, at the top of `run.js`. Both follow the same curve,
+`1 - e^(-metres / soon)`. It rises quickly at first and then ever more slowly, but it never stops.
+
+| metres | speed | time for each move | new on the road |
+|---|---|---|---|
+| 0 | 50 km/h | 1.5 s | single things, then a ramp, trucks to ride on, and the first ones that come towards you |
+| 640, the second place | 72 km/h | 1.2 s | walls, a corridor between trucks, a slalom |
+| 1,500, the third | 93 km/h | 0.9 s | one small thing right after the other |
+| 1,800 | 98 km/h | 0.8 s | trucks towards you, pair after pair, and each time another lane is free |
+| 3,000 | 114 km/h | 0.65 s | nothing new from here on, only less and less time |
+| 6,000 | 131 km/h | 0.6 s | the same, and still a little faster |
+
+`world.js` asks for both numbers whenever it lays out the next piece of road. The first decides how many metres a second is
+worth, the second how many seconds you get and how often the difficult patterns come. The camera sees a wider view
+(`camera.js`), the wind draws lines (`effects.js`) and the band plays faster (`tune.js`), so you also feel it.
+
+</details>
+
+<details>
+<summary><b>How a real mountain gets into the game</b></summary>
 
 Every place ends at a mountain with a tunnel. The six mountains are real ones: aeroplanes measured their heights with lasers.
 
@@ -145,7 +169,10 @@ Every place ends at a mountain with a tunnel. The six mountains are real ones: a
 
 Games do this everywhere: what never changes is worked out once, before the game begins.
 
-## Why it runs on a phone
+</details>
+
+<details>
+<summary><b>Why it runs on a phone</b></summary>
 
 A phone is slow at five things, and the game avoids all of them:
 
@@ -154,7 +181,7 @@ A phone is slow at five things, and the game avoids all of them:
 * **Many triangles.** A truck 100 metres away is as big as a fingernail. So every model has two simpler versions of
   itself for further away (`plainer.js`).
 * **Many points to colour.** If the pictures come late, the game draws fewer points, a little at a time, until the ride
-  is smooth again. More about this below.
+  is smooth again. More about this in the next section.
 * **Big photographs.** Phones load small copies with the shadows of every pebble already painted in.
 * **Long sums.** While the code works something out, no picture can be drawn, and 50 milliseconds are enough
   to see the game jerk. So the next place is built in hundreds of small steps, one after each picture (`stages.js`), and
@@ -162,7 +189,10 @@ A phone is slow at five things, and the game avoids all of them:
 
 The game chooses by itself: "Smooth" for phones, "Full" for computers. The gear on the title has a switch for it.
 
-## How the ride stays smooth
+</details>
+
+<details>
+<summary><b>How the ride stays smooth</b></summary>
 
 Most screens show 60 pictures a second. That leaves 16.7 milliseconds for each. What if a phone needs 20? Then four
 pictures come in time, and the fifth comes too late, over and over. On average that is still 50 a second, but it judders.
@@ -190,7 +220,35 @@ after 3,000 metres, and then you see how many pictures a second it was (`check.j
 below that you feel it. No new place is built meanwhile, so a real ride can judder a little more now and then. After every
 ride of your own, the settings show the same number for that ride.
 
-## Things to try
+</details>
+
+<details>
+<summary><b>How it plays without internet</b></summary>
+
+How it works: `offline.js` starts `sw.js`, a **service worker**. That is a program which the browser keeps even when the
+page is closed. It saves all files on the device, about 8 MB for phones. From then on, whenever the page asks for a file, it
+gets the saved copy. `manifest.json` tells the phone the name and the icon.
+
+**After every change, run this before you commit:**
+
+```
+python tools/make_offline.py
+```
+
+It writes the fingerprints of all files into `offline_files.js`. The phone compares them with the ones it has and loads only
+what is new. If you forget it, players keep the old version. A new version is loaded during one visit and used from
+the next one on, after the game was closed completely.
+
+On your own computer nothing is saved, so that you always see your last change. To try it there, open
+<http://localhost:8000/?offline>.
+
+**The progress** is saved by the browser (`localStorage`, see `save.js`), on this one device. "Copy my progress" in the
+settings turns it into a code that you can paste on another one.
+
+</details>
+
+<details>
+<summary><b>Things to try</b></summary>
 
 Change one number, reload, and ride. All of these are near the top of their file.
 
@@ -203,6 +261,8 @@ Change one number, reload, and ride. All of these are near the top of their file
 6. `tune.js`: the first line of `hook` is the melody. Change a letter and ride again.
 7. Harder: add an obstacle. It needs a line in `KINDS` in `run.js`, a place in the list of a place there, and a model in
    `hurdles.js`. Nothing else has to change. Find out why.
+
+</details>
 
 ## What it uses
 
