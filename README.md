@@ -4,7 +4,7 @@
 
 **An endless 3D ride in the browser. One flamingo, one old bicycle, two street dogs behind you.**
 
-### [▶ Play now](https://rudra1358.github.io/flamingo-road/)
+### [▶ Play now](https://rudra1358.github.io/flamingo-road/) &nbsp;·&nbsp; [⬇ Android app](https://github.com/rudra1358/flamingo-road/releases/latest/download/flamingo-road.apk)
 
 Phone or computer · works without internet · nothing to sign up for
 
@@ -37,7 +37,10 @@ Phone or computer · works without internet · nothing to sign up for
 Open [the game](https://rudra1358.github.io/flamingo-road/) once with internet. The settings (the gear) show when
 everything is saved, about 8 MB on a phone. After that it starts anywhere, even in flight mode.
 
-* **Android:** the button "Install" in the settings, or the menu of Chrome, "Add to Home screen".
+* **Android:** the button "Install" in the settings, or the menu of Chrome, "Add to Home screen". Or get the
+  [Android app](https://github.com/rudra1358/flamingo-road/releases/latest/download/flamingo-road.apk)
+  (APK, 19 MB). All files are inside, and it has no internet permission. Android asks once whether you allow apps from
+  outside the Play Store.
 * **iPhone:** Safari, "Share", "Add to Home Screen". Do this first: the app has its own storage, separate from Safari.
 
 Your progress stays on your device. "Copy my progress" in the settings turns it into a code for another one.
@@ -114,6 +117,7 @@ comment that says what it is for.
 | the music: the notes, and the band that plays them | `tune.js`, `band.js`, `instruments.js` |
 | how a bark or a bell is made out of numbers | `noises.js`, `wave.js` |
 | playing without internet | `offline.js`, `sw.js`, `offline_files.js`, `tools/make_offline.py` |
+| the Android app, and how GitHub builds it | `android/`, `.github/workflows/android.yml` |
 | menus, shop, missions, what is saved | `menus.js`, `goods.js`, `missions.js`, `save.js`, `hud.js` |
 
 </details>
