@@ -4,7 +4,7 @@ name: Android app
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [try-app]
     paths: ['android/**', '.github/workflows/android.yml']
 
 permissions:
@@ -48,6 +48,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - run: sudo apt-get install -y -q imagemagick
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -60,17 +61,3 @@ jobs:
         if: always()
         with: { name: pictures, path: pictures_of_app }
 
-  release:
-    needs: try
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { name: app }
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create "android-${{ github.run_number }}" flamingo-road.apk --repo "${{ github.repository }}"
-          --target "${{ github.sha }}" --title "Flamingo Road for Android, 1.${{ github.run_number }}"
-          --notes "Download flamingo-road.apk on an Android phone and open it. It needs no internet."
