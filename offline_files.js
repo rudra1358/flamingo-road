@@ -56,7 +56,7 @@ const FILES = {
   'missions.js': 'b834378f07cf5015',
   'motion.js': '041c8b4b6341a023',
   'noises.js': '73ca77488c8b848b',
-  'offline.js': 'b625090638a1002b',
+  'offline.js': '4aaa80e4edef724a',
   'overhead.js': 'e69e6e2377ad56e8',
   'pace.js': '04d7bf3d9c24afed',
   'paint.js': '2b2dddeb709c25ca',

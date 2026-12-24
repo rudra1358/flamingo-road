@@ -2,3 +2,6 @@
 flamingo-road.html
 __pycache__/
 .vscode/
+android/.gradle/
+android/**/build/
+*.p12

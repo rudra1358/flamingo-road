@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' }
+
+def game = rootProject.file('..') // the folder with index.html
+def packed = layout.buildDirectory.dir('packed')
+
+// the app contains a copy of the game, made fresh for every build
+def packGame = tasks.register('packGame', Sync) {
+    from(game) {
+        include '*.js', '*.css', 'index.html', 'app/**', 'fonts/**', 'pictures/**', 'places/**'
+        exclude 'sw.js', 'offline_files.js' // the app has all files anyway
+        into 'game'
+    }
+    into packed
+}
+
+android {
+    namespace 'game.flamingoroad'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.rudra1358.flamingoroad'
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv('BUILD_NUMBER') ?: '1') as int)
+        versionName "1.${versionCode}"
+    }
+    sourceSets.main.assets.srcDirs = [packed.get().asFile]
+    signingConfigs {
+        // Android accepts an update only if it is signed with the same key as the app before. The key is a secret of the
+        // repository. Without it the app is signed with a throwaway key
+        if (System.getenv('KEY_FILE')) {
+            own {
+                storeFile file(System.getenv('KEY_FILE'))
+                storePassword System.getenv('KEY_PASSWORD')
+                keyAlias 'flamingo'
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.findByName('own') ?: signingConfigs.debug }
+    }
+    lint { checkReleaseBuilds false }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+tasks.named('preBuild') { dependsOn packGame }

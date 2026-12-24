@@ -3,7 +3,7 @@
 
   offline.state says how far it is:
 
-    ''         not possible here: inside another page, on your own computer, or in a very old browser
+    ''         not possible or not needed: in the Android app, inside another page, on your own computer, or in a very old browser
     'saving'   the files are being saved on the device. offline.part goes from 0 to 1
     'ready'    everything is saved. The game starts without internet
     'failed'   something is missing. It goes on when there is internet again, or at the next visit
@@ -11,7 +11,9 @@
 // While you change the code on your own computer, saved copies would only be in the way. To try it there all the same,
 // open the page with ?offline at the end of its address
 const wanted = location.protocol === 'https:' || location.search === '?offline';
-const possible = wanted && 'serviceWorker' in navigator && window.top === window;
+// the Android app has all files inside, see android/
+const inApp = location.hostname === 'appassets.androidplatform.net';
+const possible = wanted && !inApp && 'serviceWorker' in navigator && window.top === window;
 
 export const offline = {
   state: '',

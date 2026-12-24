@@ -1,0 +1,76 @@
+# Builds the Android app, starts it on a virtual phone, and then offers it under "Releases".
+# It runs when android/ or this file changes. After a change of the game itself: Actions, "Android app", "Run workflow"
+name: Android app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          KEY: ${{ secrets.ANDROID_KEY }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/key.p12"
+            export KEY_FILE="$RUNNER_TEMP/key.p12"
+          else
+            echo "::warning::No ANDROID_KEY secret: this app cannot be updated later, only installed anew"
+          fi
+          gradle -p android assembleRelease
+          cp android/app/build/outputs/apk/release/app-release.apk flamingo-road.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: flamingo-road.apk }
+
+  try:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app }
+      - name: Allow the virtual phone to run fast
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash android/try.sh flamingo-road.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: pictures_of_app }
+
+  release:
+    needs: try
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "android-${{ github.run_number }}" flamingo-road.apk --repo "${{ github.repository }}"
+          --target "${{ github.sha }}" --title "Flamingo Road for Android, 1.${{ github.run_number }}"
+          --notes "Download flamingo-road.apk on an Android phone and open it. It needs no internet."

@@ -29,7 +29,7 @@ for path in sorted(GAME.rglob('*')):
     name = path.relative_to(GAME).as_posix()
     hidden = any(part.startswith('.') for part in name.split('/'))
     if path.is_file() and path.suffix in KINDS and not hidden and name not in NOT_NEEDED:
-        if name != 'flamingo-road.html' and not name.startswith('screenshots/'):  # the page does not use these
+        if name != 'flamingo-road.html' and not name.startswith(('screenshots/', 'android/')):  # the page does not use these
             files[name] = fingerprint(path)
 
 lines = ''.join(f"  '{name}': '{mark}',\n" for name, mark in files.items())
